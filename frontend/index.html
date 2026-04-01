@@ -1,0 +1,49 @@
+<html>
+    <head>
+        <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
+    </head>
+    <body>
+        <div style = "display: flex ; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+            <div>
+                <input id="userNote" type="text" placeholder="Enter note here">
+                <button onclick="addNotes()">Create New Note</button>
+            </div>
+            <div id="notes"></div>
+        </div>
+        <script>
+
+            async function addNotes(){
+                const input = document.getElementById("userNote");
+                await axios.post("http://localhost:3000/notes",{
+                    note: input.value
+                },{
+                    headers: {
+                        token: localStorage.getItem("token")
+                    }
+                });
+                input.value = "";
+                getNotes();
+            }
+
+            async function getNotes(){
+                const response = await axios.get("http://localhost:3000/notes",{
+                    headers: {
+                        token: localStorage.getItem("token")
+                    }
+                });
+                
+                const notes = response.data.notes;
+                document.getElementById("notes").innerHTML = "";
+
+                for(let i = 0 ; i< notes.length ; i++){
+                    const New = document.createElement("div");
+                    const noteText = typeof notes[i] === "string" ? notes[i] : notes[i].note;
+                    New.textContent = noteText;
+                    document.getElementById("notes").appendChild(New);
+                }
+            }
+
+            getNotes();
+        </script>
+    </body>
+</html>
